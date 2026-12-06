@@ -1,0 +1,207 @@
+/* =========================================================================
+   APP — 페이지 렌더링 · 전환 · 네비게이션 · 3D 찻잔 연결
+   ========================================================================= */
+import { FEATURED, CATEGORIES } from './data.js';
+import { homePage, aboutPage, worksPage, projectPage, gridHTML, categoryMenuHTML, getProject } from './pages.js';
+import { parseRoute, onRouteChange, go } from './router.js';
+import { initCursor } from './cursor.js';
+import { TeacupScene } from './teacup/scene.js';
+
+const $ = (s) => document.querySelector(s);
+const contentEl = $('#content');
+const sidebarEl = $('#sidebar-inner');
+const navPill = $('#nav-pill');
+const navCats = $('#nav-cats');
+const loader = $('#loader');
+const gsap = window.gsap;
+
+let current = null;
+let busy = null;
+
+/* ---------------- CURSOR ---------------- */
+const cursor = initCursor();
+
+/* ---------------- 3D TEACUP ---------------- */
+let teacup = null;
+try {
+  teacup = new TeacupScene({
+    canvas: $('#teacup-canvas'),
+    hitEl: $('#stage-hit'),
+    badgeEl: $('#cup-badge'),
+    onToolClick: (id) => { hideToolLabel(); id && go(`#/works/${id}`); },
+    onMiniClick: () => go('#/'),
+    onHover: (kind, item, e) => { cursor.setMode(kind); showToolLabel(kind, item, e); },
+    onFirstTouch: () => $('#home-hint').classList.add('is-hidden'),
+  });
+  if (/[?&]debug\b/.test(location.search)) window.teacup = teacup; // 개발용
+  teacup
+    .load()
+    .then(() => {
+      teacup.addCocoa(FEATURED, getProject);
+      loader.classList.add('is-done');
+      // 홈으로 처음 들어왔을 때만: 컵이 확대되며 등장 → 코코아가 따라짐 → 마시멜로 퐁당
+      if (current?.name === 'home') teacup.playIntro();
+
+    })
+    .catch((err) => {
+      console.error(err);
+      loader.classList.add('is-error');
+      loader.querySelector('span').textContent =
+        location.protocol === 'file:'
+          ? '3D 모델을 불러오려면 로컬 서버로 실행해주세요 (README 참고)'
+          : '3D 모델(assets/models/teacup.glb)을 불러오지 못했습니다';
+    });
+} catch (err) {
+  console.error(err);
+  loader.classList.add('is-error');
+  loader.querySelector('span').textContent = 'WebGL을 사용할 수 없는 브라우저입니다';
+}
+
+/* ---------------- 마시멜로 호버 라벨 (프로젝트 이름) ---------------- */
+const toolLabel = $('#tool-label');
+function showToolLabel(kind, item, e) {
+  if ((kind === 'tool' || kind === 'tool-drag') && item?.project && e) {
+    toolLabel.querySelector('.tool-label__title').textContent = item.project.title;
+    toolLabel.querySelector('.tool-label__sub').textContent = item.data.label || item.project.category || '';
+    toolLabel.style.transform = `translate3d(${e.clientX + 22}px, ${e.clientY + 18}px, 0)`;
+    toolLabel.classList.add('is-visible');
+  } else hideToolLabel();
+}
+function hideToolLabel() { toolLabel.classList.remove('is-visible'); }
+
+/* ---------------- NAV ---------------- */
+function navKey(route) {
+  return route.name === 'project' ? 'works' : route.name;
+}
+
+function updateNav(route, instant = false) {
+  const key = navKey(route);
+  let active = null;
+  document.querySelectorAll('.nav__link').forEach((a) => {
+    const on = a.dataset.route === key && key !== 'home';
+    a.classList.toggle('is-active', on);
+    if (on) active = a;
+    a.setAttribute('aria-current', a.dataset.route === key ? 'page' : 'false');
+  });
+
+  if (active) {
+    const fs = parseFloat(getComputedStyle(active).fontSize);
+    const w = active.offsetWidth + fs * 0.95;
+    const x = active.offsetLeft - fs * 0.475;
+    if (instant || !gsap) Object.assign(navPill.style, { left: `${x}px`, width: `${w}px`, opacity: 1 });
+    else gsap.to(navPill, { left: x, width: w, opacity: 1, duration: 0.55, ease: 'power3.out' });
+  } else {
+    gsap ? gsap.to(navPill, { opacity: 0, duration: 0.3 }) : (navPill.style.opacity = 0);
+  }
+
+  // 카테고리 메뉴 (WORKS / PROJECT)
+  const showCats = route.name === 'works' || route.name === 'project';
+  document.body.classList.toggle('show-cats', showCats);
+  if (showCats) {
+    const activeCat = route.name === 'works' ? route.cat : getProject(route.id)?.category;
+    navCats.innerHTML = categoryMenuHTML(CATEGORIES.includes(activeCat) ? activeCat : 'ALL');
+  }
+}
+
+/* ---------------- RENDER ---------------- */
+function build(route) {
+  switch (route.name) {
+    case 'about': return aboutPage();
+    case 'works': return worksPage(route.cat);
+    case 'project': return projectPage(route.id);
+    default: return homePage();
+  }
+}
+
+function setBodyPage(name) {
+  document.body.classList.remove('page-home', 'page-about', 'page-works', 'page-project');
+  document.body.classList.add(`page-${name}`);
+}
+
+function titleFor(route) {
+  const base = document.title.split(' — ').pop();
+  if (route.name === 'project') return `${getProject(route.id)?.title} — ${base}`;
+  if (route.name === 'home') return `NAME — ${base}`;
+  return `${route.name.toUpperCase()} — ${base}`;
+}
+
+/** WORKS 안에서 카테고리만 바뀐 경우: 그리드만 교체 */
+function swapGrid(route) {
+  const grid = $('#works-grid');
+  const cards = grid.children;
+  const done = () => {
+    grid.innerHTML = gridHTML(route.cat);
+    if (gsap) gsap.fromTo(grid.children, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.04, ease: 'power2.out' });
+  };
+  if (gsap && cards.length) gsap.to(cards, { opacity: 0, y: -10, duration: 0.18, stagger: 0.015, onComplete: done });
+  else done();
+}
+
+function render(route, { first = false } = {}) {
+  // 없는 프로젝트 → WORKS로
+  if (route.name === 'project' && !getProject(route.id)) { go('#/works'); return; }
+
+  const prev = current;
+  current = route;
+  updateNav(route, first);
+  document.title = titleFor(route);
+
+  if (!first && prev && prev.name === 'works' && route.name === 'works') {
+    swapGrid(route);
+    return;
+  }
+
+  const page = build(route);
+  const isHome = route.name === 'home';
+  const apply = () => {
+    contentEl.innerHTML = page.content;
+    sidebarEl.innerHTML = page.sidebar;
+    setBodyPage(route.name);
+    window.scrollTo(0, 0);
+  };
+
+  if (first || !gsap) {
+    // 처음 열 때는 회색 영역이 슬라이드되지 않고 바로 제자리에
+    document.body.classList.add('no-anim');
+    apply();
+    requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove('no-anim')));
+    teacup?.setMode(isHome ? 'home' : 'mini', { instant: true });
+    return;
+  }
+
+  // 전환: 콘텐츠 페이드 + 찻잔 축소/확대 이동 (같은 오브제 유지)
+  busy?.kill();
+  document.body.classList.add('is-transitioning');
+  const tl = gsap.timeline({ onComplete: () => document.body.classList.remove('is-transitioning') });
+  busy = tl;
+  tl.to([contentEl, sidebarEl], { opacity: 0, y: 14, duration: 0.28, ease: 'power2.in' })
+    .add(() => {
+      apply();
+      teacup?.setMode(isHome ? 'home' : 'mini');
+    })
+    .fromTo(sidebarEl, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, '+=0.05')
+    .fromTo(contentEl, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, '<0.05');
+
+  if (route.name === 'works') {
+    tl.add(() => {
+      gsap.fromTo('#works-grid > *', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.55, stagger: 0.045, ease: 'power3.out' });
+    }, '<0.1');
+  }
+}
+
+/* ---------------- TOUCH: 카드 첫 탭 = hover 표시, 두 번째 탭 = 이동 ---------------- */
+contentEl.addEventListener('click', (e) => {
+  const card = e.target.closest('.card');
+  if (!card || window.matchMedia('(hover: hover)').matches) return;
+  if (!card.classList.contains('is-touch-hover')) {
+    e.preventDefault();
+    document.querySelectorAll('.card.is-touch-hover').forEach((c) => c.classList.remove('is-touch-hover'));
+    card.classList.add('is-touch-hover');
+  }
+});
+
+/* ---------------- BOOT ---------------- */
+render(parseRoute(), { first: true });
+onRouteChange((r) => render(r));
+window.addEventListener('resize', () => current && updateNav(current, true));
+document.fonts?.ready.then(() => current && updateNav(current, true));

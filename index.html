@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>NAME — Portfolio</title>
+  <meta name="description" content="Visual Design Portfolio" />
+
+  <!-- Adobe Fonts (Kit: lip6exn) -->
+  <script>
+  (function(d) {
+    var config = {
+      kitId: 'lip6exn',
+      scriptTimeout: 3000,
+      async: true
+    },
+    h=d.documentElement,
+    t=setTimeout(function(){
+      h.className=h.className.replace(/\bwf-loading\b/g,"")+" wf-inactive";
+    },config.scriptTimeout),
+    tk=d.createElement("script"),
+    f=false,
+    s=d.getElementsByTagName("script")[0],
+    a;
+    h.className+=" wf-loading";
+    tk.src='https://use.typekit.net/'+config.kitId+'.js';
+    tk.async=true;
+    tk.onload=tk.onreadystatechange=function(){
+      a=this.readyState;
+      if(f||a&&a!="complete"&&a!="loaded")return;
+      f=true;
+      clearTimeout(t);
+      try{Typekit.load(config)}catch(e){}
+    };
+    s.parentNode.insertBefore(tk,s)
+  })(document);
+  </script>
+
+  <link rel="stylesheet" href="css/style.css" />
+
+  <!-- Libraries (CDN) : Three.js r170 (ES module) + GSAP 3.12.5 -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+</head>
+<body>
+  <!-- ============ NAVIGATION ============ -->
+  <header class="nav" id="nav">
+    <nav class="nav__main" aria-label="Main">
+      <span class="nav__pill" id="nav-pill" aria-hidden="true"></span>
+      <a class="nav__link" href="#/" data-route="home">HOME</a>
+      <a class="nav__link" href="#/about" data-route="about">ABOUT</a>
+      <a class="nav__link" href="#/works" data-route="works">WORKS</a>
+    </nav>
+    <nav class="nav__cats" id="nav-cats" aria-label="Categories"></nav>
+  </header>
+
+  <!-- ============ LAYOUT 76 : 24 ============ -->
+  <main class="layout">
+    <section class="content" id="content" aria-live="polite"></section>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__inner" id="sidebar-inner"></div>
+    </aside>
+  </main>
+
+  <!-- ============ 3D TEACUP (one persistent canvas) ============ -->
+  <canvas class="teacup-canvas" id="teacup-canvas" aria-label="3D 찻잔"></canvas>
+  <!-- Pointer layer: HOME = 노란 영역 전체 / 그 외 = 작은 찻잔 영역 -->
+  <div class="stage-hit" id="stage-hit" aria-hidden="true"></div>
+  <div class="cup-badge" id="cup-badge" aria-hidden="true"></div>
+  <!-- HOME tools -->
+  <div class="home-tools" id="home-tools">
+    <p class="home-tools__hint" id="home-hint">컵을 돌려보고, 마시멜로를 움직여 보세요 — 마시멜로를 누르면 대표 작업물로 이동합니다</p>
+  </div>
+
+  <div class="tool-label" id="tool-label" aria-hidden="true"><span class="tool-label__title"></span><span class="tool-label__sub"></span></div>
+
+  <div class="loader" id="loader"><span>LOADING</span></div>
+
+  <!-- Custom magic cursor -->
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <div class="cursor__rot">
+      <div class="cursor__body">
+        <svg class="cursor__arrow" viewBox="0 0 40 40">
+          <path d="M3 2 L3 33 L11.5 25.5 L17 37.5 L22.5 35 L17 23 L28.5 23 Z" />
+        </svg>
+      </div>
+    </div>
+    <div class="cursor__ring"></div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
