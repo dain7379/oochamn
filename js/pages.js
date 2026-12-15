@@ -93,7 +93,12 @@ function galleryHTML(p) {
   const parts = [];
   const embed = resolveVimeoEmbed(p.videoUrl);
   if (embed) {
-    parts.push(`<div class="gallery__video"><iframe src="${esc(embed)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen title="${esc(p.title)}"></iframe></div>`);
+    const ratio = /^\d+\/\d+$/.test(p.videoRatio || '') ? p.videoRatio : '16/9';
+    const shape = ratio === '9/16' ? ' is-portrait' : ratio === '1/1' ? ' is-square' : '';
+    parts.push(`<figure class="gallery__media">
+        <div class="gallery__video${shape}" style="aspect-ratio:${ratio}"><iframe src="${esc(embed)}" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy" title="${esc(p.title)} 영상"></iframe></div>
+        ${p.videoDescription ? `<figcaption>${esc(p.videoDescription)}</figcaption>` : ''}
+      </figure>`);
   }
   const imgs = (p.images || []).map(normalizeImage).filter((m) => m.src);
   imgs.forEach((m, i) => {
@@ -117,27 +122,29 @@ export function projectPage(id) {
   const prev = PROJECTS[(idx - 1 + PROJECTS.length) % PROJECTS.length];
   const next = PROJECTS[(idx + 1) % PROJECTS.length];
   const tools = (p.tools || []).join(', ');
+  const layout = ['A', 'B', 'C'].includes(p.layout) ? p.layout : 'A';
+  // C(프로젝트 설명형): 제작 과정을 본문에 크게 / A·B: 오른쪽 정보에
+  const processBody = layout === 'C' && p.process
+    ? `<section class="project__process"><h2>DESIGN PROCESS</h2><p class="t-text">${esc(p.process)}</p></section>` : '';
+  const info = [
+    ['TITLE', p.title], ['CATEGORY', p.category], ['YEAR', p.year], ['TOOLS', tools],
+    ...(layout !== 'C' && p.process ? [['PROCESS', p.process]] : []),
+  ].filter(([, v]) => v).map(([k, v]) => `<dt>${k}</dt><dd>${esc(v)}</dd>`).join('');
   return {
-    content: `<article class="page page--project project" data-page="project">
+    content: `<article class="page page--project project project--${layout}" data-page="project">
         <header class="project__head">
           <span class="project__semi" aria-hidden="true"></span>
           <h1 class="project__title">${esc(p.title)}</h1>
         </header>
-        <div class="project__body">${galleryHTML(p)}</div>
+        ${p.subtitle ? `<p class="project__subtitle">${esc(p.subtitle)}</p>` : ''}
+        <div class="project__body">${processBody}${galleryHTML(p)}</div>
         <nav class="project__pager" aria-label="Projects">
           <a class="pager-prev" href="#/works/${esc(prev.id)}" data-cursor="link"><span>←</span><span>${esc(prev.title)}</span></a>
           <a class="pager-back" href="#/works" data-cursor="link">WORKS</a>
           <a class="pager-next" href="#/works/${esc(next.id)}" data-cursor="link"><span>${esc(next.title)}</span><span>→</span></a>
         </nav>
       </article>`,
-    sidebar: `<p class="t-text">${esc(p.description)}</p>
-      <div class="info">
-        <dl>
-          <dt>TITLE</dt><dd>${esc(p.title)}</dd>
-          <dt>CATEGORY</dt><dd>${esc(p.category)}</dd>
-          <dt>YEAR</dt><dd>${esc(p.year)}</dd>
-          <dt>TOOLS</dt><dd>${esc(tools)}</dd>
-        </dl>
-      </div>`,
+    sidebar: `${p.description ? `<p class="t-text">${esc(p.description)}</p>` : ''}
+      <div class="info"><dl>${info}</dl></div>`,
   };
 }

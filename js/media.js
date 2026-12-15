@@ -12,9 +12,13 @@ export function resolveImageUrl(url) {
   return url;
 }
 
-/** Vimeo 주소 → iframe 임베드 URL (없거나 형식이 다르면 '') */
+/** Vimeo / YouTube / Google Drive 영상 주소 → iframe 임베드 URL (없거나 형식이 다르면 '') */
 export function resolveVimeoEmbed(url) {
   if (!url) return '';
+  const d = url.match(/drive\.google\.com\/file\/d\/([^/?#]+)/);
+  if (d) return `https://drive.google.com/file/d/${d[1]}/preview`;
+  const y = url.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);
+  if (y) return `https://www.youtube.com/embed/${y[1]}`;
   if (url.includes('player.vimeo.com/video/')) return url;
   const m = url.match(/vimeo\.com\/(?:.*\/)?(\d+)(?:\/([a-zA-Z0-9]+))?/);
   if (!m) return '';

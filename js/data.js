@@ -9,12 +9,12 @@ export const SITE = {
   homeIntro: '안녕하세요. 포트폴리오를 편히 감상하고 가세요.\n\nHello. Feel free to browse the portfolio.\n\nこんにちは\nポートフォリオをごゆっくりご覧ください。',
 
   // ABOUT 페이지
-  name: 'NAME',
-  aboutIntro: '그래픽 디자이너 ㅇㅇㅇ 입니다.\n한국을 중심으로 활동 중입니다.\n\nI am graphic designer ㅇㅇㅇ.\nI am active mainly in Korea.\n\nグラフィックデザイナーの〇〇〇です\n韓国を中心に活動しています。',
+  name: 'MIN DAIN',
+  aboutIntro: '그래픽 디자이너 민다인입니다.\n한국을 중심으로 활동 중입니다.\n\nI am graphic designer Min Dain.\nI am active mainly in Korea.\n\nグラフィックデザイナーの閔茶仁(ミン・ダイン)です。\n韓国を中心に活動しています。',
   contacts: [
-    { label: 'E-MAIL',    value: 'xxxxxx@gmail.com', href: 'mailto:xxxxxx@gmail.com' },
-    { label: 'INSTAGRAM', value: '@xxxxxx',          href: 'https://www.instagram.com/xxxxxx' },
-    { label: 'BEHANCE',   value: 'www.xxx.com',      href: 'https://www.behance.net/xxxxxx' },
+    { label: 'INSTAGRAM', value: '@oocha.mn',                    href: 'https://www.instagram.com/oocha.mn' },
+    { label: 'BEHANCE',   value: 'behance.net/4115c76d',         href: 'https://www.behance.net/4115c76d' },
+    // 이메일을 추가하려면: { label: 'E-MAIL', value: '주소', href: 'mailto:주소' },
   ],
 
   // WORKS 목록 페이지 오른쪽 문구

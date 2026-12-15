@@ -6,6 +6,10 @@ import { homePage, aboutPage, worksPage, projectPage, gridHTML, categoryMenuHTML
 import { parseRoute, onRouteChange, go } from './router.js';
 import { initCursor } from './cursor.js';
 import { TeacupScene } from './teacup/scene.js';
+import { loadProjects } from './content.js';
+
+// 폼으로 등록한 작품(data/projects.json) 불러오기 — 실패하면 data.js 예시 사용
+try { await loadProjects(); } catch (err) { console.warn('[content] projects.json 불러오기 실패 — data.js 사용', err); }
 
 const $ = (s) => document.querySelector(s);
 const contentEl = $('#content');
@@ -121,7 +125,7 @@ function setBodyPage(name) {
 function titleFor(route) {
   const base = document.title.split(' — ').pop();
   if (route.name === 'project') return `${getProject(route.id)?.title} — ${base}`;
-  if (route.name === 'home') return `NAME — ${base}`;
+  if (route.name === 'home') return `MIN DAIN — ${base}`;
   return `${route.name.toUpperCase()} — ${base}`;
 }
 
@@ -199,6 +203,34 @@ contentEl.addEventListener('click', (e) => {
     card.classList.add('is-touch-hover');
   }
 });
+
+/* ---------------- 이미지 확대 (라이트박스) ---------------- */
+const lightbox = document.createElement('div');
+lightbox.className = 'lightbox';
+lightbox.setAttribute('role', 'dialog');
+lightbox.setAttribute('aria-modal', 'true');
+lightbox.setAttribute('aria-label', '이미지 확대 보기');
+lightbox.hidden = true;
+const lbImg = document.createElement('img');
+const lbClose = document.createElement('button');
+lbClose.className = 'lightbox__close';
+lbClose.type = 'button';
+lbClose.textContent = 'CLOSE';
+lbClose.dataset.cursor = 'link';
+lightbox.append(lbImg, lbClose);
+document.body.append(lightbox);
+const closeLightbox = () => { lightbox.hidden = true; lbImg.removeAttribute('src'); };
+contentEl.addEventListener('click', (e) => {
+  const img = e.target.closest('.gallery figure img');
+  if (!img) return;
+  lbImg.src = img.currentSrc || img.src;
+  lbImg.alt = img.alt;
+  lightbox.hidden = false;
+  lbClose.focus();
+});
+lightbox.addEventListener('click', closeLightbox);
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !lightbox.hidden) closeLightbox(); });
+window.addEventListener('hashchange', closeLightbox);
 
 /* ---------------- BOOT ---------------- */
 render(parseRoute(), { first: true });
