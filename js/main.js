@@ -125,7 +125,7 @@ function setBodyPage(name) {
 function titleFor(route) {
   const base = document.title.split(' — ').pop();
   if (route.name === 'project') return `${getProject(route.id)?.title} — ${base}`;
-  if (route.name === 'home') return `MIN DAIN — ${base}`;
+  if (route.name === 'home') return `민다인 — ${base}`;
   return `${route.name.toUpperCase()} — ${base}`;
 }
 
