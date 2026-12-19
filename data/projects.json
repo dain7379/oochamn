@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T15:50:09.143Z",
+  "updatedAt": "2026-12-19T16:08:21.536Z",
   "projects": [
     {
       "id": "nametag-261220",
@@ -44,7 +44,7 @@
       "subtitle": "Non-gender Cosmetic Brand Identity",
       "category": "BRANDING",
       "year": "2026",
-      "description": "ODOT은 Origin(기원, 시작점)과 Dot(점)을 결합한 논젠더 코스메틱 브랜드입니다. 사회가 정해놓은 성별과 아름다움의 기준을 하나의 선(Line)으로 상징하고, 그 선에 규정되기 이전의 개인을 고유한 점(Origin Dot)으로 표현했습니다.\n\n*모델 및 제품 이미지 일부는 AI를 활용하였습니다.",
+      "description": "ODOT은 Origin과 Dot을 결합한 논젠더 코스메틱 브랜드입니다. 사회가 정해놓은 성별과 아름다움의 기준을 하나의 선(Line)으로 상징하고, 그 선에 규정되기 이전의 개인을 고유한 점(Origin Dot)으로 표현했습니다.\n\n*모델 및 제품 이미지 일부는 AI를 활용하였습니다.",
       "process": "",
       "tools": [
         "Photoshop",
@@ -117,6 +117,41 @@
       "createdAt": "2026-12-19T15:01:29.311Z",
       "thumbnail": "assets/projects/work-261220/cover.jpg",
       "images": []
+    },
+    {
+      "id": "2027-261220",
+      "title": "2027 연하장",
+      "subtitle": "붉은 양의 해",
+      "category": "GRAPHIC",
+      "year": "2026",
+      "description": "2027년 붉은 양의 해를 맞 카운팅 쉽(Counitng Sheep)을 모티프로 한 연하장을 디자인했습니다. 새해에는 피로를 내려놓고 편안한 잠에 들길 바라는 마음을 담았습니다. 연하장 뒷면에는 한 해의 12개월을 상징하는 12마리의 양이 적혀있습니다. 각 양에 별 스티커를 하나씩 붙이며 나만의 양을 완성하고, 한 달 한 달을 좋은 꿈으로 채워나가는 의미를 더했습니다.",
+      "process": "",
+      "tools": [
+        "Illustrator"
+      ],
+      "mediaType": "image",
+      "videoUrl": "",
+      "videos": [],
+      "videoRatio": "16:9",
+      "videoDescription": "",
+      "layout": "A",
+      "featured": false,
+      "createdAt": "2026-12-19T16:08:07.133Z",
+      "thumbnail": "assets/projects/2027-261220/cover.jpg",
+      "images": [
+        {
+          "src": "assets/projects/2027-261220/01.jpg",
+          "caption": ""
+        },
+        {
+          "src": "assets/projects/2027-261220/02.jpg",
+          "caption": ""
+        },
+        {
+          "src": "assets/projects/2027-261220/03.jpg",
+          "caption": ""
+        }
+      ]
     }
   ]
 }
