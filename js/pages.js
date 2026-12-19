@@ -144,7 +144,8 @@ export function projectPage(id) {
           <a class="pager-next" href="#/works/${esc(next.id)}" data-cursor="link"><span>${esc(next.title)}</span><span>→</span></a>
         </nav>
       </article>`,
-    sidebar: `${p.description ? `<p class="t-text">${esc(p.description)}</p>` : ''}
+    sidebar: `<a class="side-back" href="#/works" data-back data-cursor="link"><span aria-hidden="true">←</span>BACK</a>
+      ${p.description ? `<p class="t-text">${esc(p.description)}</p>` : ''}
       <div class="info"><dl>${info}</dl></div>`,
   };
 }

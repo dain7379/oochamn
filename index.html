@@ -59,6 +59,15 @@
       <a class="nav__link" href="#/works" data-route="works">WORKS</a>
     </nav>
     <nav class="nav__cats" id="nav-cats" aria-label="Categories"></nav>
+    <!-- 배경음악 켜기/끄기 → js/bgm.js -->
+    <button class="sound-btn" id="sound-btn" type="button" aria-pressed="false" aria-label="배경음악 켜기/끄기" data-cursor="link">
+      <svg class="sound-btn__icon" viewBox="0 0 24 24" aria-hidden="true">
+        <path class="spk" d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" />
+        <path class="wave" d="M15.2 9.2a4 4 0 0 1 0 5.6" />
+        <path class="wave wave--2" d="M17.8 6.8a7.4 7.4 0 0 1 0 10.4" />
+        <path class="mute" d="M15.5 9.5l5 5M20.5 9.5l-5 5" />
+      </svg>
+    </button>
   </header>
 
   <!-- ============ LAYOUT 76 : 24 ============ -->
@@ -98,6 +107,7 @@
   <!-- HOME: 茶 글자 눈 효과 -->
   <div class="tea-snow" id="tea-snow" aria-hidden="true"></div>
   <script src="js/tea-snow.js"></script>
+  <script src="js/bgm.js"></script>
 
   <script type="module" src="js/main.js"></script>
 </body>

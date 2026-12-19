@@ -357,6 +357,18 @@ body:not(.page-home) .tool-label { display: none; }
 .project__pager .pager-next { justify-self: end; }
 
 .info { margin-top: clamp(28px, 2.6vw, 60px); }
+
+/* 작업물 상세: 소개글 위 BACK (글자만) */
+.side-back {
+  display: inline-flex; align-items: center; gap: .45em;
+  margin-bottom: clamp(20px, 2vw, 44px);
+  font-family: var(--f-cond); font-weight: 600;
+  font-size: clamp(13px, .95vw, 18px); letter-spacing: .06em; line-height: 1;
+  transition: opacity .25s var(--ease);
+}
+.side-back span { transition: transform .25s var(--ease); }
+.side-back:hover { opacity: .6; }
+.side-back:hover span { transform: translateX(-4px); }
 .info dl { margin: 0; display: grid; grid-template-columns: auto 1fr; column-gap: 1.2em; }
 .info dt, .info dd {
   margin: 0; padding: .7em 0 .6em;
@@ -485,4 +497,43 @@ body:not(.page-home) .tea-snow span { animation-play-state: paused; }
 }
 @media (prefers-reduced-motion: reduce) {
   .tea-snow { display: none; }
+}
+
+/* =========================================================================
+   배경음악 버튼 (nav 오른쪽)
+   ========================================================================= */
+.sound-btn {
+  position: absolute; right: var(--pad); top: 50%; transform: translateY(-50%);
+  display: inline-grid; place-items: center;
+  width: clamp(34px, 2.3vw, 46px); height: clamp(34px, 2.3vw, 46px);
+  padding: 0;
+  border: var(--line); border-radius: 50%;
+  background: var(--c-white); color: var(--c-dark);
+  transition: background .25s var(--ease), color .25s var(--ease);
+}
+.sound-btn:hover { background: var(--c-dark); color: var(--c-white); }
+.sound-btn__icon {
+  width: 58%; height: 58%;
+  fill: none; stroke: currentColor; stroke-width: 1.6;
+  stroke-linecap: round; stroke-linejoin: round;
+}
+.sound-btn__icon .spk { fill: currentColor; }
+/* 켜짐: 소리 물결 / 꺼짐: X 표시 */
+.sound-btn .wave { display: none; }
+.sound-btn.is-on .wave { display: inline; animation: sound-wave 1.4s ease-in-out infinite; }
+.sound-btn.is-on .wave--2 { animation-delay: -.7s; }
+.sound-btn.is-on .mute { display: none; }
+@keyframes sound-wave { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+@media (max-width: 768px) {
+  .sound-btn { top: 28px; width: 34px; height: 34px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sound-btn.is-on .wave { animation: none; }
+}
+
+/* 클릭하면 퍼지는 茶 (HOME 제외) → js/tea-snow.js */
+.tea-pop { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; }
+.tea-pop span {
+  position: absolute; line-height: 1; font-family: var(--f-text); font-weight: 600;
+  will-change: transform, opacity;
 }

@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Cocoa } from './cocoa.js';
 import { stylize, cupMaterial, setResolution } from './toon.js';
+import { addCupStickers } from './stickers.js';
 
 const MODEL_URL = 'assets/models/teacup.glb';
 
@@ -166,6 +167,8 @@ export class TeacupScene {
     this.defaultYaw = HANDLE_VIEW - this.handleAngle;
     this.yaw = this.defaultYaw;
 
+    // 컵 앞면 로고 (정면 = 처음 보이는 면) → stickers.js
+    this.stickers = addCupStickers(root, this.handleAngle - HANDLE_VIEW);
     this.yawGroup.add(root);
     this.cocoa = new Cocoa(root, CUP_INNER);
   }

@@ -21,6 +21,7 @@ const gsap = window.gsap;
 
 let current = null;
 let busy = null;
+let lastWorksHash = '#/works';   // BACK 버튼: 마지막으로 본 WORKS 목록(카테고리 포함)으로
 
 /* ---------------- CURSOR ---------------- */
 const cursor = initCursor();
@@ -147,6 +148,7 @@ function render(route, { first = false } = {}) {
 
   const prev = current;
   current = route;
+  if (route.name === 'works') lastWorksHash = location.hash || '#/works';
   updateNav(route, first);
   document.title = titleFor(route);
 
@@ -192,6 +194,14 @@ function render(route, { first = false } = {}) {
     }, '<0.1');
   }
 }
+
+/* ---------------- BACK (작업물 상세 → 목록) ---------------- */
+sidebarEl.addEventListener('click', (e) => {
+  const back = e.target.closest('[data-back]');
+  if (!back) return;
+  e.preventDefault();
+  go(lastWorksHash);
+});
 
 /* ---------------- TOUCH: 카드 첫 탭 = hover 표시, 두 번째 탭 = 이동 ---------------- */
 contentEl.addEventListener('click', (e) => {
