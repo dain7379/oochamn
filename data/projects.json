@@ -1,43 +1,6 @@
 {
-  "updatedAt": "2026-12-19T16:08:21.536Z",
+  "updatedAt": "2026-12-19T16:11:06.465Z",
   "projects": [
-    {
-      "id": "nametag-261220",
-      "title": "Nametag",
-      "subtitle": "Typography Project",
-      "category": "GRAPHIC",
-      "year": "2025",
-      "description": "친구들의 특징을 바탕으로 각자의 별명을 짓고, 이를 시각적으로 풀어낸 이력서를 크로스워드와 플로차트 형식으로 제작했습니다.\n\n*모션 일부는 ai를 활용하였습니다.",
-      "process": "",
-      "tools": [
-        "Photoshop",
-        "Illustrator"
-      ],
-      "mediaType": "mixed",
-      "videoUrl": "https://player.vimeo.com/video/1256724117",
-      "videos": [
-        {
-          "url": "https://player.vimeo.com/video/1256724117",
-          "description": ""
-        },
-        {
-          "url": "https://player.vimeo.com/video/1256724640",
-          "description": ""
-        }
-      ],
-      "videoRatio": "16:9",
-      "videoDescription": "",
-      "layout": "A",
-      "featured": true,
-      "createdAt": "2026-12-19T15:10:41.488Z",
-      "thumbnail": "assets/projects/nametag-261220/cover.jpg",
-      "images": [
-        {
-          "src": "assets/projects/nametag-261220/01.jpg",
-          "caption": ""
-        }
-      ]
-    },
     {
       "id": "odot-261220",
       "title": "ODOT",
@@ -86,6 +49,43 @@
         },
         {
           "src": "assets/projects/odot-261220/05.jpg",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "id": "nametag-261220",
+      "title": "Nametag",
+      "subtitle": "Typography Project",
+      "category": "GRAPHIC",
+      "year": "2025",
+      "description": "친구들의 특징을 바탕으로 각자의 별명을 짓고, 이를 시각적으로 풀어낸 이력서를 크로스워드와 플로차트 형식으로 제작했습니다.\n\n*모션 일부는 ai를 활용하였습니다.",
+      "process": "",
+      "tools": [
+        "Photoshop",
+        "Illustrator"
+      ],
+      "mediaType": "mixed",
+      "videoUrl": "https://player.vimeo.com/video/1256724117",
+      "videos": [
+        {
+          "url": "https://player.vimeo.com/video/1256724117",
+          "description": ""
+        },
+        {
+          "url": "https://player.vimeo.com/video/1256724640",
+          "description": ""
+        }
+      ],
+      "videoRatio": "16:9",
+      "videoDescription": "",
+      "layout": "A",
+      "featured": true,
+      "createdAt": "2026-12-19T15:10:41.488Z",
+      "thumbnail": "assets/projects/nametag-261220/cover.jpg",
+      "images": [
+        {
+          "src": "assets/projects/nametag-261220/01.jpg",
           "caption": ""
         }
       ]
