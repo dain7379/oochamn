@@ -143,7 +143,7 @@ body.no-anim .sidebar { transition: none; }
 /* 3D layer */
 .teacup-canvas {
   position: fixed; inset: 0;
-  width: 100vw; height: 100vh;
+  width: 100%; height: 100%;   /* 100vh는 모바일 사파리에서 주소창 높이만큼 어긋남 */
   z-index: 10;
   pointer-events: none;
   opacity: 0; transition: opacity .8s var(--ease);
@@ -171,6 +171,8 @@ body.page-home.is-transitioning .home-tools { opacity: 0; }
   transition: opacity .6s var(--ease);
 }
 .home-tools__hint.is-hidden { opacity: 0; }
+.home-tools__hint { word-break: keep-all; }
+.home-tools__hint > span { white-space: nowrap; }
 .home-tools__btn {
   pointer-events: auto;
   font-family: var(--f-text); font-size: clamp(12px, .85vw, 16px);
@@ -478,6 +480,10 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
   .about__name { padding-top: 56px; }
 
   .home-tools { width: auto; right: var(--pad); }
+  /* 모바일 안내 문구: 두 줄로 딱 나눠서 가운데 정렬 */
+  .home-tools__hint { line-height: 1.6; }
+  .home-tools__hint > span:not(.home-tools__dash) { display: block; }
+  .home-tools__dash { display: none; }
 
   /* 작은 찻잔 배지 — 서브 페이지 우측 하단 */
   body:not(.page-home) .cup-badge {
@@ -564,3 +570,4 @@ body:not(.page-home) .tea-snow span { animation-play-state: paused; }
   position: absolute; line-height: 1; font-family: var(--f-text); font-weight: 600;
   will-change: transform, opacity;
 }
+

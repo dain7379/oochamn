@@ -207,8 +207,13 @@ export class TeacupScene {
   /* ------------------------------------------------------------------ */
   /* LAYOUT : 페이지별 컵 위치 계산                                       */
   /* ------------------------------------------------------------------ */
+  /** 캔버스의 실제 화면 크기 (모바일 사파리 주소창 때문에 window 크기와 다를 수 있음) */
+  _size() {
+    return { W: this.canvas.clientWidth || window.innerWidth, H: this.canvas.clientHeight || window.innerHeight };
+  }
+
   _metrics() {
-    const W = window.innerWidth, H = window.innerHeight;
+    const { W, H } = this._size();
     const nav = document.getElementById('nav').getBoundingClientRect();
     // 슬라이드 중이어도 최종 위치 기준으로 계산 (offset 값은 transform 영향을 받지 않음)
     const el = document.getElementById('sidebar');
@@ -232,6 +237,13 @@ export class TeacupScene {
       return { x: W / 2, y: navH + h / 2, d, scroll: true, hit: { left: 0, top: navH, width: W, height: h } };
     }
     if (mobile) {
+      // 오른쪽 아래 동그란 배지의 실제 위치에 맞춤 (CSS .cup-badge)
+      const b = this.badgeEl?.getBoundingClientRect();
+      const c = this.canvas.getBoundingClientRect();
+      if (b && b.width) {
+        const x = b.left + b.width / 2 - c.left, y = b.top + b.height / 2 - c.top;
+        return { x, y, d: b.width * 0.56, scroll: false, hit: { left: b.left, top: b.top, width: b.width, height: b.height } };
+      }
       const s = 92, m = 14;
       return { x: W - m - s / 2, y: H - m - s / 2, d: s * 0.56, scroll: false, hit: { left: W - m - s, top: H - m - s, width: s, height: s } };
     }
@@ -291,7 +303,7 @@ export class TeacupScene {
   }
 
   _onResize() {
-    const W = window.innerWidth, H = window.innerHeight;
+    const { W, H } = this._size();
     this.renderer.setSize(W, H, false);
     setResolution(W, H, this.renderer.getPixelRatio());
     this.camera.aspect = W / H;
@@ -308,7 +320,7 @@ export class TeacupScene {
   /** px 배치 → 월드 위치/스케일 */
   _applyLayout() {
     if (!this.ready) return;
-    const W = window.innerWidth, H = window.innerHeight;
+    const { W, H } = this._size();
     const dist = this.camera.position.z;
     const k = (2 * dist * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2))) / H; // world per px
     const scrollY = this.mode === 'home' && this._target?.scroll ? window.scrollY : 0;
@@ -328,7 +340,8 @@ export class TeacupScene {
   /* POINTER                                                              */
   /* ------------------------------------------------------------------ */
   _setRay(e) {
-    this.ndc.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+    const c = this.canvas.getBoundingClientRect();
+    this.ndc.set(((e.clientX - c.left) / c.width) * 2 - 1, -((e.clientY - c.top) / c.height) * 2 + 1);
     this.raycaster.setFromCamera(this.ndc, this.camera);
   }
 
