@@ -148,7 +148,7 @@ export function projectPage(id) {
           <a class="pager-next" href="#/works/${esc(next.id)}" data-cursor="link"><span>${esc(next.title)}</span><span>→</span></a>
         </nav>
       </article>`,
-    sidebar: `<a class="side-back" href="#/works" data-back data-cursor="link"><span aria-hidden="true">←</span>BACK</a>
+    sidebar: `<a class="side-back" href="#/works" data-back data-cursor="link" aria-label="목록으로 돌아가기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6"/></svg></a>
       ${p.description ? `<p class="t-text">${esc(p.description)}</p>` : ''}
       <div class="info"><dl>${info}</dl></div>`,
   };
