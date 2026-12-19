@@ -29,6 +29,10 @@ export async function loadProjects() {
     thumbnail: p.thumbnail || '',
     images: Array.isArray(p.images) ? p.images : [],
     videoUrl: p.videoUrl || '',
+    // 영상 여러 개: [{ url, description }] (예전 형식 videoUrl 하나도 지원)
+    videos: Array.isArray(p.videos) && p.videos.length
+      ? p.videos.filter((v) => v && v.url).map((v) => ({ url: String(v.url), description: v.description || '' }))
+      : (p.videoUrl ? [{ url: p.videoUrl, description: p.videoDescription || '' }] : []),
     videoRatio: RATIOS[p.videoRatio] || '16/9',
     videoDescription: p.videoDescription || '',
     layout: ['A', 'B', 'C'].includes(p.layout) ? p.layout : 'A',

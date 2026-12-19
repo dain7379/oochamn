@@ -91,15 +91,19 @@ function placeholderHTML(ratio, i, title) {
 
 function galleryHTML(p) {
   const parts = [];
-  const embed = resolveVimeoEmbed(p.videoUrl);
-  if (embed) {
-    const ratio = /^\d+\/\d+$/.test(p.videoRatio || '') ? p.videoRatio : '16/9';
-    const shape = ratio === '9/16' ? ' is-portrait' : ratio === '1/1' ? ' is-square' : '';
+  const ratio = /^\d+\/\d+$/.test(p.videoRatio || '') ? p.videoRatio : '16/9';
+  const shape = ratio === '9/16' ? ' is-portrait' : ratio === '1/1' ? ' is-square' : '';
+  // 영상 여러 개 → 순서대로 (예전 형식: videoUrl 하나)
+  const videos = Array.isArray(p.videos) && p.videos.length
+    ? p.videos : (p.videoUrl ? [{ url: p.videoUrl, description: p.videoDescription || '' }] : []);
+  videos.forEach((v, i) => {
+    const embed = resolveVimeoEmbed(v.url);
+    if (!embed) return;
     parts.push(`<figure class="gallery__media">
-        <div class="gallery__video${shape}" style="aspect-ratio:${ratio}"><iframe src="${esc(embed)}" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy" title="${esc(p.title)} 영상"></iframe></div>
-        ${p.videoDescription ? `<figcaption>${esc(p.videoDescription)}</figcaption>` : ''}
+        <div class="gallery__video${shape}" style="aspect-ratio:${ratio}"><iframe src="${esc(embed)}" allow="fullscreen; picture-in-picture" allowfullscreen loading="lazy" title="${esc(p.title)} 영상 ${i + 1}"></iframe></div>
+        ${v.description ? `<figcaption>${esc(v.description)}</figcaption>` : ''}
       </figure>`);
-  }
+  });
   const imgs = (p.images || []).map(normalizeImage).filter((m) => m.src);
   imgs.forEach((m, i) => {
     const style = m.ratio ? ` style="aspect-ratio:${esc(m.ratio)};object-fit:cover"` : '';

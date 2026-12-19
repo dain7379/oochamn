@@ -108,8 +108,17 @@ function syncAll() {
       const isPublic = !/비공개|private/i.test(get('visibility'));
       const problems = [];
       const mediaType = normMediaType_(get('mediaType'));
-      const vimeo = vimeoEmbed_(get('vimeoUrl'));
-      if (mediaType !== 'image' && !vimeo) problems.push('Vimeo 주소 확인 필요');
+      // Vimeo 주소: 한 줄에 하나씩 여러 개 가능
+      const vimeoRaw = get('vimeoUrl').split(/[\s,]+/).map((t) => t.trim()).filter(Boolean);
+      const vimeos = vimeoRaw.map(vimeoEmbed_).filter(Boolean);
+      if (mediaType !== 'image' && !vimeos.length) problems.push('Vimeo 주소 확인 필요');
+      else if (vimeos.length < vimeoRaw.length) problems.push(`Vimeo 주소 ${vimeoRaw.length - vimeos.length}개 인식 안 됨`);
+      // 영상 설명: 영상이 여러 개면 한 줄에 하나씩, 하나면 전체
+      const vdesc = get('videoDescription');
+      const vdescLines = vdesc.split('\n').map((t) => t.trim());
+      const videos = mediaType === 'image' ? [] : vimeos.map((url, i) => ({
+        url, description: vimeos.length > 1 ? (vdescLines[i] || '') : vdesc,
+      }));
       if (!get('description')) problems.push('소개 없음');
 
       if (!isPublic) { rowStatus.push('비공개 — 발행 안 함'); continue; }
@@ -128,7 +137,8 @@ function syncAll() {
         tools: get('tools').split(/[,\n]/).map((s) => s.trim()).filter(Boolean),
         captions: get('captions').split('\n').map((s) => s.trim()),
         mediaType,
-        videoUrl: mediaType === 'image' ? '' : vimeo,
+        videoUrl: videos.length ? videos[0].url : '',
+        videos,
         videoRatio: ['16:9', '9:16', '1:1'].includes(get('videoRatio')) ? get('videoRatio') : '16:9',
         videoDescription: mediaType === 'image' ? '' : get('videoDescription'),
         layout: normLayout_(get('layout')),
@@ -176,12 +186,16 @@ function syncAll() {
         const dir = `${CONFIG.IMAGE_DIR}/${p.id}`;
         const images = [];
         p._images.forEach((fid, i) => {
-          const path = `${dir}/${String(i + 1).padStart(2, '0')}.jpg`;
+          const notImage = nonImageName_(fid); // 영상 등 이미지가 아닌 파일은 건너뜀
+          if (notImage) { p._problems.push(`이미지가 아니라 제외됨: ${notImage} (영상은 Vimeo 주소로)`); return; }
+          const path = `${dir}/${String(images.length + 1).padStart(2, '0')}.jpg`;
           addImage(fid, path);
           images.push({ src: path, caption: p.captions[i] || '' });
         });
         let thumbnail = '';
-        if (p._cover) { thumbnail = `${dir}/cover.jpg`; addImage(p._cover, thumbnail); }
+        const coverNotImage = p._cover ? nonImageName_(p._cover) : '';
+        if (coverNotImage) p._problems.push(`대표 이미지가 이미지가 아님: ${coverNotImage}`);
+        if (p._cover && !coverNotImage) { thumbnail = `${dir}/cover.jpg`; addImage(p._cover, thumbnail); }
         else if (images[0]) thumbnail = images[0].src;
         if (p.mediaType !== 'video' && !images.length && !thumbnail) p._problems.push('이미지 없음');
 
@@ -255,6 +269,14 @@ function webCopy_(file) {
   const blob = file.getBlob();
   if (blob.getBytes().length > 5 * 1024 * 1024) throw new Error(`이미지가 너무 큽니다(5MB 초과): ${file.getName()}`);
   return blob.getBytes();
+}
+
+/** 이미지가 아닌 드라이브 파일이면 파일 이름, 이미지이거나 못 찾으면 '' */
+function nonImageName_(fileId) {
+  try {
+    const f = DriveApp.getFileById(fileId);
+    return /^image\//.test(f.getMimeType()) ? '' : f.getName();
+  } catch (e) { return ''; }
 }
 
 /** git 이 쓰는 blob SHA-1 (같은 파일이면 다시 올리지 않기 위해) */

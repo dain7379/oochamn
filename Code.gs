@@ -108,8 +108,17 @@ function syncAll() {
       const isPublic = !/비공개|private/i.test(get('visibility'));
       const problems = [];
       const mediaType = normMediaType_(get('mediaType'));
-      const vimeo = vimeoEmbed_(get('vimeoUrl'));
-      if (mediaType !== 'image' && !vimeo) problems.push('Vimeo 주소 확인 필요');
+      // Vimeo 주소: 한 줄에 하나씩 여러 개 가능
+      const vimeoRaw = get('vimeoUrl').split(/[\s,]+/).map((t) => t.trim()).filter(Boolean);
+      const vimeos = vimeoRaw.map(vimeoEmbed_).filter(Boolean);
+      if (mediaType !== 'image' && !vimeos.length) problems.push('Vimeo 주소 확인 필요');
+      else if (vimeos.length < vimeoRaw.length) problems.push(`Vimeo 주소 ${vimeoRaw.length - vimeos.length}개 인식 안 됨`);
+      // 영상 설명: 영상이 여러 개면 한 줄에 하나씩, 하나면 전체
+      const vdesc = get('videoDescription');
+      const vdescLines = vdesc.split('\n').map((t) => t.trim());
+      const videos = mediaType === 'image' ? [] : vimeos.map((url, i) => ({
+        url, description: vimeos.length > 1 ? (vdescLines[i] || '') : vdesc,
+      }));
       if (!get('description')) problems.push('소개 없음');
 
       if (!isPublic) { rowStatus.push('비공개 — 발행 안 함'); continue; }
@@ -128,7 +137,8 @@ function syncAll() {
         tools: get('tools').split(/[,\n]/).map((s) => s.trim()).filter(Boolean),
         captions: get('captions').split('\n').map((s) => s.trim()),
         mediaType,
-        videoUrl: mediaType === 'image' ? '' : vimeo,
+        videoUrl: videos.length ? videos[0].url : '',
+        videos,
         videoRatio: ['16:9', '9:16', '1:1'].includes(get('videoRatio')) ? get('videoRatio') : '16:9',
         videoDescription: mediaType === 'image' ? '' : get('videoDescription'),
         layout: normLayout_(get('layout')),
