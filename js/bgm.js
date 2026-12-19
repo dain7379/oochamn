@@ -5,7 +5,6 @@
 (function () {
   var SRC = 'assets/audio/bgm.mp3';
   var VOLUME = 0.35;          // 최대 볼륨 (0~1)
-  var FADE = 1200;            // 페이드 시간 (ms)
   var KEY = 'oochamn-bgm';
 
   var btn = document.getElementById('sound-btn');
@@ -14,36 +13,27 @@
   var audio = new Audio(SRC);
   audio.loop = true;
   audio.preload = 'auto';
-  audio.volume = 0;
+  audio.volume = VOLUME;
 
   var wants = true;
   try { wants = localStorage.getItem(KEY) !== 'off'; } catch (e) {}
-  var started = false, fadeId = 0;
+  var started = false;
 
   function render(on) {
     btn.classList.toggle('is-on', on);
     btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     btn.setAttribute('aria-label', on ? '배경음악 끄기' : '배경음악 켜기');
   }
-  function fadeTo(target, done) {
-    var from = audio.volume, t0 = performance.now(), id = ++fadeId;
-    (function step(now) {
-      if (id !== fadeId) return;
-      var k = Math.min(1, (now - t0) / FADE);
-      audio.volume = Math.max(0, Math.min(1, from + (target - from) * k));
-      if (k < 1) requestAnimationFrame(step); else if (done) done();
-    })(t0);
-  }
   function play() {
+    audio.volume = VOLUME;
     var p = audio.play();
     if (p && p.catch) p.catch(function () { render(false); });
     started = true;
     render(true);
-    fadeTo(VOLUME);
   }
   function stop() {
     render(false);
-    fadeTo(0, function () { audio.pause(); });
+    audio.pause();
   }
   function save() { try { localStorage.setItem(KEY, wants ? 'on' : 'off'); } catch (e) {} }
 

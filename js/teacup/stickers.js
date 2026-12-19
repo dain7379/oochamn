@@ -7,12 +7,12 @@ import * as THREE from 'three';
 
 // 컵 바깥 옆면 (모델 좌표) — 아래 y0에서 반지름 r0, 위 y1에서 r1
 const WALL = { y0: 0.99, r0: 1.721, y1: 3.82, r1: 1.811 };
-const BAND = { bottom: 1.12, top: 3.66 };   // 스티커를 붙일 수 있는 높이 범위
+const BAND = { bottom: 1.02, top: 3.72 };   // 스티커를 붙일 수 있는 높이 범위
 const LIFT = 0.01;                          // 컵 표면에서 살짝 띄움
 
 // deg = 정면 기준 각도(+ 오른쪽), y = 0(아래)~1(위), w = 폭(컵 둘레 대비 비율), rot = 기울기(도)
 export const STICKERS = [
-  { src: 'assets/stickers/cup-logo.png', deg: 0, y: 0.5, w: 0.21, rot: 0 },
+  { src: 'assets/stickers/cup-logo.png', deg: 0, y: 0.46, w: 0.21, rot: 0 },
 ];
 
 const wallR = (y) => WALL.r0 + (WALL.r1 - WALL.r0) * ((y - WALL.y0) / (WALL.y1 - WALL.y0));
@@ -47,7 +47,7 @@ export function addCupStickers(root, frontAngle) {
       if (!im) return;
       const s = STICKERS[i];
       let w = s.w * W, h = (w * im.height) / im.width;
-      if (h > H * 0.96) { h = H * 0.96; w = (h * im.width) / im.height; }
+      if (h > H * 0.9) { h = H * 0.9; w = (h * im.width) / im.height; }
       wrap(xAt(s.deg), w * 0.7, (x) => {
         c.save();
         c.translate(x, H * (1 - s.y));

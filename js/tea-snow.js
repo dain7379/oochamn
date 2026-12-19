@@ -46,10 +46,10 @@
       el.style.left = e.clientX + 'px';
       el.style.top = e.clientY + 'px';
       el.style.color = COLORS[Math.floor(Math.random() * COLORS.length)];
-      el.style.fontSize = rnd(16, 28).toFixed(1) + 'px';
+      el.style.fontSize = rnd(10, 16).toFixed(1) + 'px';   // 글자 크기(px) 최소~최대
       layer.appendChild(el);
       var ang = (i / COUNT) * Math.PI * 2 + rnd(-0.3, 0.3);
-      var dist = rnd(50, 110);
+      var dist = rnd(36, 80);
       var dx = Math.cos(ang) * dist, dy = Math.sin(ang) * dist;
       var rot = rnd(-160, 160);
       var anim = el.animate([
