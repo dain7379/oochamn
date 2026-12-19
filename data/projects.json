@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T15:40:32.522Z",
+  "updatedAt": "2026-12-19T15:40:56.947Z",
   "projects": [
     {
       "id": "nametag-261220",
@@ -74,7 +74,7 @@
       "layout": "A",
       "featured": true,
       "createdAt": "2026-12-19T14:49:27.074Z",
-      "thumbnail": "assets/projects/odot-261220/cover.jpg",
+      "thumbnail": "assets/projects/odot-261220/01.jpg",
       "images": [
         {
           "src": "assets/projects/odot-261220/01.jpg",
