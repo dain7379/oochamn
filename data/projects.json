@@ -1,4 +1,73 @@
 {
-  "updatedAt": "2026-12-19T14:26:36.948Z",
-  "projects": []
+  "updatedAt": "2026-12-19T15:08:23.555Z",
+  "projects": [
+    {
+      "id": "odot-261220",
+      "title": "ODOT",
+      "subtitle": "Non-gender Cosmetic Brand Identity",
+      "category": "BRANDING",
+      "year": "2026",
+      "description": "ODOT은 Origin(기원, 시작점)과 Dot(점)을 결합한 논젠더 코스메틱 브랜드입니다.\n사회가 정해놓은 성별과 아름다움의 기준을 하나의 선(Line)으로 상징하고,\n그 선에 규정되기 이전의 개인을 고유한 점(Origin Dot)으로 표현했습니다.\n\nBE YOUR OWN ORIGIN\n타인이 정한 기준이 아닌, 나 자신으로부터 시작하는 아름다움.\n\n*모델 및 제품 이미지 일부는 AI를 활용하였습니다.",
+      "process": "[제작 과정]\n01 PROJECT BACKGROUND — 변화하는 뷰티 시장과 '모두를 위한 아름다움'에서 브랜드 기회를 찾았습니다.\n02 NAMING — Origin + Dot = ODOT. 정해진 선 이전의 '나'라는 시작점.\n03 BRAND CONCEPT — 메시지 BE YOUR OWN ORIGIN, 슬로건 OUT DEFINE, OWN TREND.\n   키워드: Origin · Dot · Genderless · Natural · Individuality · Self-expression\n   컬러: White · Black · Silver (브랜드) / Mauve · Pink · Beige (제품)\n04 LOGO — ODOT 네 글자를 하나로 엮은 심볼과 로고타입, 시그니처 조합\n05 GRAPHIC MOTIF — 심볼을 이어 붙인 라인 · 패턴 그래픽\n06 FONT — CODE Bold (메인) / Pretendard (서브)\n07–11 APPLICATION — 컬러 코렉터, 립앤치크, 틴트, 스테이셔너리, 패키지, 쇼핑백, 테이프, 스토어",
+      "tools": [
+        "Photoshop",
+        "Illustrator",
+        "Figma",
+        "ChatGPT",
+        "Higsfield"
+      ],
+      "mediaType": "mixed",
+      "videoUrl": "https://player.vimeo.com/video/1256713473",
+      "videoRatio": "16:9",
+      "videoDescription": "",
+      "layout": "A",
+      "featured": true,
+      "createdAt": "2026-12-19T14:49:27.074Z",
+      "thumbnail": "assets/projects/odot-261220/cover.jpg",
+      "images": [
+        {
+          "src": "assets/projects/odot-261220/01.jpg",
+          "caption": ""
+        },
+        {
+          "src": "assets/projects/odot-261220/02.jpg",
+          "caption": ""
+        },
+        {
+          "src": "assets/projects/odot-261220/03.jpg",
+          "caption": ""
+        },
+        {
+          "src": "assets/projects/odot-261220/04.jpg",
+          "caption": ""
+        },
+        {
+          "src": "assets/projects/odot-261220/05.jpg",
+          "caption": ""
+        }
+      ]
+    },
+    {
+      "id": "work-261220",
+      "title": "스시로 모션그래픽",
+      "subtitle": "Motion Graphic — 30s Brand Film",
+      "category": "MOTION",
+      "year": "2026",
+      "description": "스시로의 초밥 메뉴들과 초밥을 고르는 과정들을 에스파의 Swithblade 음원과 결합하여 표현하였습니다.",
+      "process": "",
+      "tools": [
+        "After Effect",
+        "Photoshop"
+      ],
+      "mediaType": "video",
+      "videoUrl": "https://player.vimeo.com/video/1256710760",
+      "videoRatio": "16:9",
+      "videoDescription": "",
+      "layout": "A",
+      "featured": true,
+      "createdAt": "2026-12-19T15:01:29.311Z",
+      "thumbnail": "assets/projects/work-261220/cover.jpg",
+      "images": []
+    }
+  ]
 }
