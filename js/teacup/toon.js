@@ -21,6 +21,7 @@ export const LINE = {
 const shared = {
   resolution: { value: new THREE.Vector2(1, 1) },
   dpr: { value: 1 },
+  scale: 1,           // 컵이 작아지면 선도 같이 가늘게 (setLineScale)
 };
 const lineMaterials = [];
 
@@ -29,8 +30,16 @@ export function setResolution(w, h, dpr) {
   shared.dpr.value = dpr;
   lineMaterials.forEach((m) => {
     m.resolution.set(w * dpr, h * dpr);
-    m.linewidth = m.userData.css * dpr;
+    m.linewidth = m.userData.css * dpr * shared.scale;
   });
+}
+
+/** 선 두께 배율 (1 = 기본). 작은 컵에서는 선이 상대적으로 굵어 보이므로 줄임 */
+export function setLineScale(k) {
+  if (Math.abs(k - shared.scale) < 1e-3) return;
+  shared.scale = k;
+  outlineMaterial.uniforms.thickness.value = LINE.outline * k;
+  lineMaterials.forEach((m) => { m.linewidth = m.userData.css * shared.dpr.value * k; });
 }
 
 /* ---------------- 실루엣 외곽선 ---------------- */
@@ -78,7 +87,7 @@ function creaseLines(geometry) {
   const mat = new LineMaterial({ color: LINE.color, linewidth: LINE.crease, worldUnits: false });
   mat.userData.css = LINE.crease;
   mat.resolution.copy(shared.resolution.value);
-  mat.linewidth = LINE.crease * shared.dpr.value;
+  mat.linewidth = LINE.crease * shared.dpr.value * shared.scale;
   lineMaterials.push(mat);
   const lines = new LineSegments2(geo, mat);
   lines.raycast = () => {};

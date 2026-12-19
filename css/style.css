@@ -261,7 +261,7 @@ body:not(.page-home) .tool-label { display: none; }
 .card__thumb { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .card__hover {
   position: absolute; left: 50%; top: 50%;
-  width: 54%; aspect-ratio: 200 / 120;
+  width: 44%; aspect-ratio: 200 / 120;
   transform: translate(-50%, -50%) rotate(var(--rot, 0deg));
   display: grid; place-items: center;
   pointer-events: none;
@@ -363,6 +363,20 @@ body:not(.page-home) .tool-label { display: none; }
 
 .info { margin-top: clamp(28px, 2.6vw, 60px); }
 
+/* 상세 페이지 세로 그리드 — 왼쪽 제목 줄 / 사진 상자 윗선과 오른쪽 회색 영역을 같은 선에 맞춤 */
+body.page-project {
+  --proj-top: clamp(32px, 6.2vw, 150px);                       /* .project 위 여백 */
+  --proj-head: calc(clamp(44px, 4.4vw, 108px) * 1.01);          /* 제목 줄 높이 */
+  --proj-gap: clamp(16px, 1.5vw, 36px);                         /* 제목 줄 → 사진 상자 */
+  --back-size: clamp(34px, 2.3vw, 46px);
+}
+body.page-project .sidebar__inner { padding-top: var(--proj-top); }
+body.page-project .side-back {
+  margin-top: calc((var(--proj-head) - var(--back-size)) / 2);
+  margin-bottom: calc((var(--proj-head) - var(--back-size)) / 2 + var(--proj-gap));
+}
+body.page-project .sidebar__inner > .t-text:first-of-type { margin-top: -.3em; } /* 첫 줄 글자 윗선을 상자 윗선에 */
+
 /* 작업물 상세: 소개글 위 BACK — 소리 버튼과 같은 원형 아이콘 */
 .side-back {
   display: inline-grid; place-items: center;
@@ -370,6 +384,7 @@ body:not(.page-home) .tool-label { display: none; }
   margin-bottom: clamp(20px, 2vw, 44px);
   border: var(--line); border-radius: 50%;
   background: var(--c-white); color: var(--c-dark);
+  vertical-align: top;
   transition: background .25s var(--ease), color .25s var(--ease);
 }
 .side-back svg {
@@ -449,12 +464,14 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
   .page { min-height: 0; }
   .page--about, .page--works, .page--project { padding-bottom: 110px; }
   .project--B .gallery { grid-template-columns: 1fr; }
+  body.page-project .sidebar__inner { padding-top: 28px; }
+  body.page-project .side-back { margin-top: 0; margin-bottom: 20px; }
   /* 모바일: 부제목은 제목 아래 왼쪽 */
   .project__subtitle { flex-basis: 100%; max-width: none; margin: calc(-1 * clamp(4px, 1vw, 12px)) 0 0; text-align: left; }
 
   .works__grid { grid-template-columns: repeat(2, 1fr); column-gap: 12px; row-gap: 12px; }
-  .card__title { font-size: 18px; }
-  .card__hover { width: 74%; }
+  .card__title { font-size: 16px; }
+  .card__hover { width: 60%; }
 
   .about__row a { grid-template-columns: 1fr; gap: 4px; padding: 16px var(--pad); font-size: 22px; }
   .about__label { font-size: 13px; letter-spacing: .04em; }
@@ -472,7 +489,8 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 }
 
 @media (max-width: 420px) {
-  .works__grid { grid-template-columns: 1fr; }
+  .works__grid { column-gap: 10px; row-gap: 10px; }
+  .card__title { font-size: 14px; }
   .nav__main { gap: 16px; }
 }
 
@@ -480,11 +498,7 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
   *, *::before, *::after { transition-duration: .01ms !important; }
 }
 
-/* 터치 기기: Hover 대신 제목을 항상 표시 */
-@media (hover: none) {
-  .card .hover-shape__svg > * { stroke-dashoffset: 0; fill-opacity: 1; }
-  .card .card__title { opacity: 1; transform: none; }
-}
+/* 터치 기기: 첫 탭 = 도형과 제목 표시, 두 번째 탭 = 이동 (js/main.js) */
 
 /* =========================================================================
    HOME — 茶 글자 눈 효과

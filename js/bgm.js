@@ -1,7 +1,7 @@
 /* 배경음악 (BGM)
    - 처음 들어오면 바로 재생을 시도 (기본값 = 켜짐)
    - 브라우저가 자동 재생을 막으면, 방문자가 처음 클릭/터치/키 입력하는 순간 바로 재생
-   - 오른쪽 위 스피커 버튼으로 켜고 끄기 (끈 선택은 이 브라우저에 기억)
+   - 오른쪽 위 스피커 버튼으로 켜고 끄기 (들어올 때마다 기본은 켜짐)
    - 다른 탭으로 가면 잠시 멈춤 */
 (function () {
   var SRC = 'assets/audio/bgm.mp3';
@@ -16,8 +16,8 @@
   audio.preload = 'auto';
   audio.volume = VOLUME;
 
-  var wants = true;
-  try { wants = localStorage.getItem(KEY) !== 'off'; } catch (e) {}
+  var wants = true;   // 들어올 때마다 기본 = 켜짐 (예전에 끈 기록은 지움)
+  try { localStorage.removeItem(KEY); } catch (e) {}
 
   function render(on) {
     btn.classList.toggle('is-on', on);
@@ -34,13 +34,11 @@
     audio.pause();
     render(false);
   }
-  function save() { try { localStorage.setItem(KEY, wants ? 'on' : 'off'); } catch (e) {} }
 
   // 스피커 버튼: 지금 소리가 안 나고 있으면 켜고, 나고 있으면 끔
   btn.addEventListener('click', function (e) {
     e.stopPropagation();
     wants = audio.paused;
-    save();
     wants ? play() : stop();
   });
 

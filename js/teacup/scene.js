@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { Cocoa } from './cocoa.js';
-import { stylize, cupMaterial, setResolution } from './toon.js';
+import { stylize, cupMaterial, setResolution, setLineScale } from './toon.js';
 import { addCupStickers } from './stickers.js';
 
 const MODEL_URL = 'assets/models/teacup.glb';
@@ -233,10 +233,10 @@ export class TeacupScene {
     }
     if (mobile) {
       const s = 92, m = 14;
-      return { x: W - m - s / 2, y: H - m - s / 2, d: s * 0.7, scroll: false, hit: { left: W - m - s, top: H - m - s, width: s, height: s } };
+      return { x: W - m - s / 2, y: H - m - s / 2, d: s * 0.56, scroll: false, hit: { left: W - m - s, top: H - m - s, width: s, height: s } };
     }
     const sideW = W - side.left;
-    const slot = Math.min(sideW * 0.56, (H - navH) * 0.32);   // 회색 영역의 작은 컵 크기 — 숫자를 줄이면 더 작아짐
+    const slot = Math.min(sideW * 0.44, (H - navH) * 0.25);   // 회색 영역의 작은 컵 크기 — 숫자를 줄이면 더 작아짐
     const x = side.left + sideW / 2;
     const y = H - slot / 2 - sideW * 0.08;
     document.getElementById('sidebar').style.setProperty('--cup-slot', `${slot + sideW * 0.06}px`);
@@ -319,6 +319,8 @@ export class TeacupScene {
     this.anchor.rotation.set(Math.atan2(y, dist), Math.atan2(-x, dist), 0, 'YXZ');
     const s = (this.layout.d * k) / (2 * this.modelRadius);
     this.baseScale = s;
+    // 컵이 작을수록 선도 가늘게 (지름 240px 이상이면 기본 두께)
+    setLineScale(Math.min(1, Math.max(0.42, this.layout.d / 240)));
     this.anchor.scale.setScalar(Math.max(1e-4, s * this.zoom * this.intro));
   }
 
