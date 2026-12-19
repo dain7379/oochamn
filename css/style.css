@@ -303,11 +303,14 @@ body:not(.page-home) .tool-label { display: none; }
   line-height: .95; letter-spacing: -0.01em;
   padding-top: .06em;
 }
-.project__body { background: var(--c-white); border: var(--line); min-height: 70vh; padding: clamp(16px, 2.1vw, 52px); }
-.gallery { display: flex; flex-direction: column; gap: clamp(12px, 1.4vw, 34px); }
+.project__body { --body-pad: clamp(16px, 2.1vw, 52px); background: var(--c-white); border: var(--line); min-height: 70vh; padding: 0; overflow: hidden; }
+/* 사진 영역은 좌우 끝까지 꽉 차게 — 양옆 그라데이션 안 보이게 */
+.project__body { margin-inline: calc(-1 * var(--pad)); border-left: 0; border-right: 0; }
+/* 사진은 상자 테두리에 꼭 맞게(여백 없음) — 글은 안쪽 여백 유지 */
+.gallery { display: flex; flex-direction: column; gap: 0; }
 .gallery figure { margin: 0; }
-.gallery img { width: 100%; height: auto; background: var(--c-gray); }
-.gallery figcaption { font-size: 13px; margin-top: 8px; }
+.gallery img { display: block; width: 100%; height: auto; background: var(--c-gray); }
+.gallery figcaption { font-size: 13px; padding: 8px var(--body-pad) 12px; }
 .gallery__video { position: relative; aspect-ratio: 16 / 9; background: var(--c-gray); }
 .gallery__video.is-portrait { max-width: 420px; margin-inline: auto; }
 .gallery__video.is-square { max-width: 640px; margin-inline: auto; }
@@ -315,9 +318,9 @@ body:not(.page-home) .tool-label { display: none; }
 
 /* 상세 레이아웃 — 폼에서 선택 (A 비주얼 갤러리 / B 에디토리얼 / C 프로젝트 설명형) */
 .project__subtitle { margin: calc(-1 * clamp(8px, 1vw, 24px)) 0 clamp(16px, 1.5vw, 36px); font-size: clamp(14px, 1.1vw, 22px); }
-.project--B .gallery { display: grid; grid-template-columns: 1fr 1fr; align-items: start; }
+.project--B .gallery { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 0; }
 .project--B .gallery > :first-child { grid-column: 1 / -1; }
-.project__process { margin-bottom: clamp(16px, 2vw, 48px); padding-bottom: clamp(16px, 2vw, 48px); border-bottom: var(--line); }
+.project__process { margin: 0; padding: var(--body-pad); border-bottom: var(--line); }
 .project__process h2 { font-size: 12px; letter-spacing: .12em; margin: 0 0 .8em; }
 
 /* 이미지 확대 */
@@ -456,4 +459,30 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 @media (hover: none) {
   .card .hover-shape__svg > * { stroke-dashoffset: 0; fill-opacity: 1; }
   .card .card__title { opacity: 1; transform: none; }
+}
+
+/* =========================================================================
+   HOME — 茶 글자 눈 효과
+   ========================================================================= */
+.tea-snow {
+  position: fixed; inset: var(--nav-h) 0 0 0; z-index: 5;
+  pointer-events: none; overflow: hidden;
+  opacity: 0; visibility: hidden;
+  transition: opacity .6s var(--ease), visibility 0s linear .6s;
+}
+body.page-home .tea-snow { opacity: 1; visibility: visible; transition: opacity .6s var(--ease), visibility 0s; }
+body.page-home.is-transitioning .tea-snow { opacity: 0; }
+.tea-snow span {
+  position: absolute; top: 0; line-height: 1;
+  font-family: var(--f-text); font-weight: 400;
+  will-change: transform;
+  animation: tea-fall linear infinite;
+}
+body:not(.page-home) .tea-snow span { animation-play-state: paused; }
+@keyframes tea-fall {
+  from { transform: translate3d(0, -10vh, 0) rotate(0deg); }
+  to   { transform: translate3d(var(--dx), 110vh, 0) rotate(var(--rot)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tea-snow { display: none; }
 }
