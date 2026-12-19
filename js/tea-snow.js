@@ -25,7 +25,7 @@
   box.appendChild(frag);
 })();
 
-/* HOME이 아닌 페이지: 클릭하면 '茶' 글자가 팡! 하고 퍼짐 */
+/* 모든 페이지: 클릭하면 '茶' 글자가 팡! 하고 퍼짐 */
 (function () {
   if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var COLORS = ['#e8968f', '#eab36a', '#8fc488', '#7fb4d1', '#a993cf', '#e094b9', '#c4a77d'];
@@ -37,7 +37,6 @@
   var rnd = function (a, b) { return a + Math.random() * (b - a); };
 
   window.addEventListener('pointerdown', function (e) {
-    if (document.body.classList.contains('page-home')) return;
     if (e.button && e.button !== 0) return;
     if (e.target.closest && e.target.closest('#sound-btn')) return;
     for (var i = 0; i < COUNT; i++) {

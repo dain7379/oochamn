@@ -1,10 +1,11 @@
 /* 배경음악 (BGM)
-   - 브라우저 정책상 소리는 자동 재생이 막혀 있어서, 방문자가 처음 클릭/터치/키 입력할 때 재생 시작
-   - 오른쪽 위 스피커 버튼으로 켜고 끄기 (선택은 이 브라우저에 기억)
+   - 처음 들어오면 바로 재생을 시도 (기본값 = 켜짐)
+   - 브라우저가 자동 재생을 막으면, 방문자가 처음 클릭/터치/키 입력하는 순간 바로 재생
+   - 오른쪽 위 스피커 버튼으로 켜고 끄기 (끈 선택은 이 브라우저에 기억)
    - 다른 탭으로 가면 잠시 멈춤 */
 (function () {
   var SRC = 'assets/audio/bgm.mp3';
-  var VOLUME = 0.35;          // 최대 볼륨 (0~1)
+  var VOLUME = 0.35;          // 볼륨 (0~1)
   var KEY = 'oochamn-bgm';
 
   var btn = document.getElementById('sound-btn');
@@ -17,7 +18,6 @@
 
   var wants = true;
   try { wants = localStorage.getItem(KEY) !== 'off'; } catch (e) {}
-  var started = false;
 
   function render(on) {
     btn.classList.toggle('is-on', on);
@@ -27,37 +27,44 @@
   function play() {
     audio.volume = VOLUME;
     var p = audio.play();
-    if (p && p.catch) p.catch(function () { render(false); });
-    started = true;
-    render(true);
+    if (p && p.then) p.then(function () { render(true); }, function () { /* 아직 막힘 → 첫 입력 때 다시 */ });
+    else render(true);
   }
   function stop() {
-    render(false);
     audio.pause();
+    render(false);
   }
   function save() { try { localStorage.setItem(KEY, wants ? 'on' : 'off'); } catch (e) {} }
 
+  // 스피커 버튼: 지금 소리가 안 나고 있으면 켜고, 나고 있으면 끔
   btn.addEventListener('click', function (e) {
     e.stopPropagation();
-    wants = !(btn.classList.contains('is-on'));
+    wants = audio.paused;
     save();
     wants ? play() : stop();
   });
 
-  function firstTouch(e) {
+  // 자동 재생이 막혔을 때: 첫 사용자 입력에서 재생
+  var EVENTS = ['pointerdown', 'touchend', 'click', 'keydown'];
+  function onFirstInput(e) {
     if (btn.contains(e.target)) return;
-    window.removeEventListener('pointerdown', firstTouch, true);
-    window.removeEventListener('keydown', firstTouch, true);
-    if (wants && !started) play();
+    if (!wants || !audio.paused) { detach(); return; }
+    play();
+    if (!audio.paused) detach();
   }
-  window.addEventListener('pointerdown', firstTouch, true);
-  window.addEventListener('keydown', firstTouch, true);
+  function detach() { EVENTS.forEach(function (t) { window.removeEventListener(t, onFirstInput, true); }); }
+  audio.addEventListener('playing', detach);
 
   document.addEventListener('visibilitychange', function () {
-    if (!btn.classList.contains('is-on')) return;
+    if (!wants) return;
     if (document.hidden) audio.pause();
-    else audio.play().catch(function () {});
+    else if (btn.classList.contains('is-on')) audio.play().catch(function () {});
   });
 
-  render(false);
+  // 기본값: 켜짐 → 들어오자마자 재생 시도
+  render(wants);
+  if (wants) {
+    EVENTS.forEach(function (t) { window.addEventListener(t, onFirstInput, true); });
+    play();
+  }
 })();

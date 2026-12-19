@@ -531,7 +531,7 @@ body:not(.page-home) .tea-snow span { animation-play-state: paused; }
   .sound-btn.is-on .wave { animation: none; }
 }
 
-/* 클릭하면 퍼지는 茶 (HOME 제외) → js/tea-snow.js */
+/* 클릭하면 퍼지는 茶 → js/tea-snow.js */
 .tea-pop { position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; }
 .tea-pop span {
   position: absolute; line-height: 1; font-family: var(--f-text); font-weight: 600;
