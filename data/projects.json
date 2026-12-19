@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T15:28:43.344Z",
+  "updatedAt": "2026-12-19T15:31:20.551Z",
   "projects": [
     {
       "id": "nametag-261220",
@@ -41,7 +41,7 @@
         "Illustrator",
         "Figma",
         "ChatGPT",
-        "Higsfield"
+        "Higgsfield"
       ],
       "mediaType": "mixed",
       "videoUrl": "https://player.vimeo.com/video/1256713473",
@@ -80,10 +80,10 @@
       "subtitle": "Motion Graphic — 30s Brand Film",
       "category": "MOTION",
       "year": "2026",
-      "description": "초밥 브랜드 스시로의 초밥 메뉴들과 초밥을 고르는 과정들을 에스파의 Swithblade 음원과 결합하여 표현하였습니다.",
+      "description": "초밥 브랜드 스시로의 초밥 메뉴들과 초밥을 고르는 과정들을 에스파의 Switchblade 음원과 결합하여 표현하였습니다.",
       "process": "",
       "tools": [
-        "After Effect",
+        "After Effects",
         "Photoshop"
       ],
       "mediaType": "video",
