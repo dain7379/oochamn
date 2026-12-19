@@ -139,8 +139,8 @@ export function projectPage(id) {
         <header class="project__head">
           <span class="project__semi" aria-hidden="true"></span>
           <h1 class="project__title">${esc(p.title)}</h1>
+          ${p.subtitle ? `<p class="project__subtitle">${esc(p.subtitle)}</p>` : ''}
         </header>
-        ${p.subtitle ? `<p class="project__subtitle">${esc(p.subtitle)}</p>` : ''}
         <div class="project__body">${processBody}${galleryHTML(p)}</div>
         <nav class="project__pager" aria-label="Projects">
           <a class="pager-prev" href="#/works/${esc(prev.id)}" data-cursor="link"><span>←</span><span>${esc(prev.title)}</span></a>
