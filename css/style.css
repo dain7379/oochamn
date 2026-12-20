@@ -464,12 +464,19 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
 
   .content { width: 100%; min-height: 0; }
   .sidebar { position: relative; top: auto; width: 100%; min-height: 0; }
-  .sidebar__inner { padding: 28px var(--pad) 40px; max-height: none; font-size: 14px; }
+  .sidebar__inner { padding: 26px 116px 32px var(--pad); max-height: none; font-size: 14px; }   /* 오른쪽은 컵 배지 자리만큼 비움 */
+  /* 모바일: 위에서부터 흰 콘텐츠 → 노란 그라데이션 → 회색 설명 박스(맨 아래까지)
+     회색 박스는 글 길이만큼만(최소 높이만 확보), 남는 공간은 콘텐츠 쪽이 채움 */
+  .layout { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; }
+  .content { flex: 1 0 auto; }
+  .sidebar { flex: none; min-height: 132px; }
+  body:not(.page-home)::before { display: none; }
+  body:not(.page-home) .content { background: linear-gradient(to top, var(--c-yellow) 0, var(--c-white) 180px); }
+  .page--about, .page--works, .page--project { padding-bottom: 150px; }
 
   .page--home { height: calc(100vh - var(--nav-h)); height: calc(100svh - var(--nav-h)); }
   body.page-home .sidebar { display: none; }
   .page { min-height: 0; }
-  .page--about, .page--works, .page--project { padding-bottom: 110px; }
   .project--B .gallery { grid-template-columns: 1fr; }
   body.page-project .sidebar__inner { padding-top: 28px; }
   body.page-project .side-back { margin-top: 0; margin-bottom: 20px; }
