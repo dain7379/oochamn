@@ -18,7 +18,7 @@ export const SITE = {
   ],
 
   // WORKS 목록 페이지 오른쪽 문구
-  worksIntro: '작업물을 편히 감상하고 가세요',
+  worksIntro: '작업물을 편히 감상하고 가세요.',
 };
 
 // WORKS 카테고리 (메뉴 순서 그대로 표시)

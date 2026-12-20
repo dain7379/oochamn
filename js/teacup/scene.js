@@ -239,6 +239,11 @@ export class TeacupScene {
       const d = Math.min(W * 0.62, h * 0.58);   // 컵 크기 (데스크톱) — 숫자를 줄이면 더 작아짐
       return { x: W / 2, y: navH + h / 2, d, scroll: true, hit: { left: 0, top: navH, width: W, height: h } };
     }
+    if (mobile && this.docked) {
+      // 캔버스가 동그란 배지 안에 들어가 있음 → 배지 정중앙
+      const b = this.badgeEl.getBoundingClientRect();
+      return { x: W / 2, y: H / 2, d: b.width * 0.56, scroll: false, hit: { left: b.left, top: b.top, width: b.width, height: b.height } };
+    }
     if (mobile) {
       // 오른쪽 아래 동그란 배지의 실제 위치에 맞춤 (CSS .cup-badge)
       const b = this.badgeEl?.getBoundingClientRect();
@@ -261,6 +266,7 @@ export class TeacupScene {
   /** 페이지 전환 시 호출 */
   setMode(mode, { instant = false } = {}) {
     const prev = this.mode;
+    if (this.docked) this._dock(false);   // 이동 애니메이션은 전체 화면 캔버스에서
     this.mode = mode === 'home' ? 'home' : 'mini';
     const target = this.targetFor(this.mode);
     this._target = target;
@@ -276,6 +282,7 @@ export class TeacupScene {
     if (instant || !window.gsap || !this.layout.d) {
       Object.assign(this.layout, { x: target.x, y: target.y, d: target.d });
       this._applyLayout();
+      this._maybeDock();
       return;
     }
     if (this.mode === 'mini') {
@@ -289,6 +296,7 @@ export class TeacupScene {
       duration: 1.15,
       ease: 'power3.inOut',
       onUpdate: () => this._applyLayout(),
+      onComplete: () => this._maybeDock(),
     });
     window.gsap.to(this, { pitch: DEFAULT_PITCH, duration: 1.15, ease: 'power3.inOut' });
   }
@@ -305,7 +313,49 @@ export class TeacupScene {
     this.hitEl.setAttribute('aria-label', this.mode === 'mini' ? 'HOME으로 돌아가기' : '3D 컵');
   }
 
+  /* 모바일 작은 컵: 캔버스를 동그란 배지 "안"으로 옮김
+     → 스크롤해서 주소창이 접혀도 원과 컵이 한 덩어리로 같이 움직여서 절대 어긋나지 않음 */
+  _maybeDock() {
+    const mobile = (window.innerWidth || 0) <= MOBILE;
+    const want = this.mode === 'mini' && mobile && !!this.badgeEl && this.badgeEl.getBoundingClientRect().width > 0;
+    if (want !== !!this.docked) this._dock(want);
+  }
+
+  _dock(on) {
+    const c = this.canvas;
+    if (on) {
+      this._home = this._home || { parent: c.parentNode, next: c.nextSibling };
+      this.badgeEl.appendChild(c);
+      c.classList.add('is-docked');
+      this.hitEl.classList.add('is-docked');
+    } else {
+      const b = this.badgeEl.getBoundingClientRect();
+      const { parent, next } = this._home;
+      parent.insertBefore(c, next && next.parentNode === parent ? next : null);
+      c.classList.remove('is-docked');
+      this.hitEl.classList.remove('is-docked');
+      // 배지 기준 좌표 → 화면 기준 좌표
+      this.layout.x = b.left + b.width / 2;
+      this.layout.y = b.top + b.height / 2;
+    }
+    this.docked = on;
+    this._badgeKey = '';
+    if (on) { this.layoutTween?.kill(); this.layoutTween = null; }
+    this._resizeNow();
+  }
+
   _onResize() {
+    if (this._resizing) return;
+    if (this.docked && (window.innerWidth || 0) > MOBILE) { this._dock(false); return; }
+    if (!this.docked && this.mode === 'mini' && (!this.layoutTween || !this.layoutTween.isActive())) {
+      const mobile = (window.innerWidth || 0) <= MOBILE;
+      if (mobile && this.ready && this.badgeEl?.getBoundingClientRect().width) { this._dock(true); return; }
+    }
+    this._resizing = true;
+    try { this._resizeNow(); } finally { this._resizing = false; }
+  }
+
+  _resizeNow() {
     const { W, H } = this._size();
     this.renderer.setSize(W, H, false);
     setResolution(W, H, this.renderer.getPixelRatio());
@@ -322,7 +372,7 @@ export class TeacupScene {
 
   /** 모바일 작은 컵: 원(배지)이나 캔버스가 조금이라도 움직이면 매 프레임 다시 맞춤 */
   _syncBadge() {
-    if (!this.ready || this.mode !== 'mini' || !this.badgeEl) return;
+    if (!this.ready || this.mode !== 'mini' || !this.badgeEl || this.docked) return;
     const b = this.badgeEl.getBoundingClientRect();
     if (!b.width) return;                       // PC에서는 배지가 숨겨져 있음
     const c = this.canvas;

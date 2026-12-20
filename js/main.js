@@ -1,7 +1,7 @@
 /* =========================================================================
    APP — 페이지 렌더링 · 전환 · 네비게이션 · 3D 찻잔 연결
    ========================================================================= */
-import { FEATURED, CATEGORIES } from './data.js';
+import { FEATURED, CATEGORIES, PROJECTS } from './data.js';
 import { homePage, aboutPage, worksPage, projectPage, gridHTML, categoryMenuHTML, getProject } from './pages.js';
 import { parseRoute, onRouteChange, go } from './router.js';
 import { initCursor } from './cursor.js';
@@ -11,6 +11,8 @@ import { fitCardShapes } from './fit-shapes.js';
 
 // 폼으로 등록한 작품(data/projects.json) 불러오기 — 실패하면 data.js 예시 사용
 try { await loadProjects(); } catch (err) { console.warn('[content] projects.json 불러오기 실패 — data.js 사용', err); }
+
+warmFonts();
 
 const $ = (s) => document.querySelector(s);
 const contentEl = $('#content');
@@ -185,6 +187,8 @@ function render(route, { first = false } = {}) {
     .add(() => {
       apply();
       teacup?.setMode(isHome ? 'home' : 'mini');
+      // 새 글자의 폰트가 다 준비된 뒤에 나타나게 (기본 폰트로 잠깐 보이는 현상 방지)
+      if (document.fonts?.status === 'loading') { tl.pause(); fontsSettled(900).then(() => tl.resume()); }
     })
     .fromTo(sidebarEl, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: 'power3.out' }, '+=0.05')
     .fromTo(contentEl, { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.7, ease: 'power3.out' }, '<0.05');
@@ -266,10 +270,49 @@ function revealWhenReady() {
     shown = true;
     requestAnimationFrame(() => { document.body.classList.remove('is-booting'); fitCardShapes(contentEl); });
   };
-  if (fontsDone()) return show();
-  const mo = new MutationObserver(() => { if (fontsDone()) { mo.disconnect(); show(); } });
+  const ready = () => fontsSettled(2500).then(show);
+  setTimeout(show, 4000);   // 무슨 일이 있어도 4초 안에는 보이게
+  if (fontsDone()) return ready();
+  const mo = new MutationObserver(() => { if (fontsDone()) { mo.disconnect(); ready(); } });
   mo.observe(html, { attributes: true, attributeFilter: ['class'] });
-  setTimeout(() => { mo.disconnect(); show(); }, 2500);
+}
+
+/* 폰트 파일 다운로드가 잠잠해질 때까지 기다림 (Adobe 폰트는 글자가 새로 보일 때마다 추가로 받아옴) */
+function fontsSettled(max = 2500) {
+  return new Promise((resolve) => {
+    const t0 = performance.now();
+    const count = () => performance.getEntriesByType('resource').filter((e) => e.name.includes('typekit')).length;
+    let last = count(), calm = 0;
+    const step = () => {
+      const n = count();
+      calm = document.fonts?.status !== 'loading' && n === last ? calm + 1 : 0;
+      last = n;
+      if (calm >= 3 || performance.now() - t0 > max) return resolve();
+      setTimeout(step, 80);
+    };
+    step();
+  });
+}
+
+/* 사이트에 나오는 모든 글자를 처음에 한 번에 받아둠
+   → 다른 페이지로 넘어갈 때 글자가 기본 폰트로 잠깐 보였다가 바뀌는 깜빡임 방지 */
+function warmFonts() {
+  try {
+    const pages = [homePage(), aboutPage(), worksPage('ALL'), ...PROJECTS.map((p) => projectPage(p.id))];
+    const t = document.createElement('template');
+    t.innerHTML = pages.map((p) => `${p.content} ${p.sidebar}`).join(' ');
+    let text = `${t.content.textContent} ${document.body.textContent} ${CATEGORIES.join(' ')}`;
+    for (let c = 33; c < 127; c++) text += String.fromCharCode(c);
+    const chars = [...new Set(text.replace(/\s+/g, ''))].join('');
+    const box = document.createElement('div');
+    box.className = 'font-warm';
+    box.setAttribute('aria-hidden', 'true');
+    const fams = ['var(--f-text)', 'var(--f-cond)'];
+    const weights = [400, 600, 700];
+    box.innerHTML = fams.flatMap((f) => weights.map((w) => `<span style="font-family:${f};font-weight:${w}"></span>`)).join('');
+    box.querySelectorAll('span').forEach((s) => { s.textContent = chars; });
+    document.body.append(box);
+  } catch (err) { console.warn('[fonts] warm 실패', err); }
 }
 onRouteChange((r) => render(r));
 window.addEventListener('resize', () => current && updateNav(current, true));

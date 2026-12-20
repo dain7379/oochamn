@@ -494,6 +494,17 @@ html.has-cursor, html.has-cursor * { cursor: none !important; }
     right: 14px; bottom: 14px; width: 92px; height: 92px;
     border-radius: 50%; background: var(--c-gray);
     border: var(--line);
+    overflow: hidden;
+  }
+  /* 작은 컵 캔버스를 배지 안에 넣어서 원과 함께 움직이게 (js/teacup/scene.js _dock) */
+  .teacup-canvas.is-docked {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    border-radius: 50%; z-index: 1;
+  }
+  .stage-hit.is-docked {
+    position: fixed !important; left: auto !important; top: auto !important;
+    right: 14px !important; bottom: 14px !important; width: 92px !important; height: 92px !important;
+    border-radius: 50%;
   }
 }
 
@@ -585,3 +596,11 @@ body.is-booting .layout,
 body.is-booting .home-tools,
 body.is-booting .cup-badge,
 body.is-booting .tea-snow { opacity: 0; transition: none; }
+
+/* 폰트 미리 받기용 숨은 글자 (js/main.js warmFonts) */
+.font-warm {
+  position: fixed; left: 0; top: 0; width: 1px; height: 1px;
+  overflow: hidden; opacity: 0; pointer-events: none; z-index: -1;
+  white-space: nowrap; font-size: 16px; line-height: 1;
+}
+.font-warm span { display: block; }
