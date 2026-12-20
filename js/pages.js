@@ -32,7 +32,7 @@ export function aboutPage() {
     .join('');
   return {
     content: `<div class="page page--about" data-page="about">
-        <h1 class="about__name t-name">${esc(SITE.name)}</h1>
+        <h1 class="about__name t-name"><img class="about__house" src="assets/about-house.png" alt="" aria-hidden="true" width="600" height="584"><span>${esc(SITE.name)}</span></h1>
         <ul class="about__list">${rows}</ul>
       </div>`,
     sidebar: `<p class="t-text">${esc(SITE.aboutIntro)}</p>`,
@@ -51,7 +51,7 @@ export function cardHTML(p) {
     : '';
   return `<a class="card" href="#/works/${esc(p.id)}" data-id="${esc(p.id)}" data-cursor="link" aria-label="${esc(p.title)}">
       ${thumb}
-      <span class="card__hover" style="--rot:${Number(shape.rotate) || 0}deg">
+      <span class="card__hover" data-shape="${esc(shape.type || 'ellipse')}" style="--rot:${Number(shape.rotate) || 0}deg">
         ${shapeSVG(shape.type)}
         <span class="card__title">${esc(p.title)}</span>
       </span>

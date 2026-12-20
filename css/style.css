@@ -217,7 +217,10 @@ body:not(.page-home) .tool-label { display: none; }
 .page--home { height: calc(100vh - var(--nav-h)); }
 
 /* ---------- ABOUT ---------- */
+/* 이름 왼쪽 집 캐릭터 (#4b4b4b) — 글자 높이에 맞춰 같이 커지고 작아짐 */
+.about__house { height: 1.05em; width: auto; flex: none; transform: translateY(-.03em); }
 .about__name {
+  display: flex; align-items: center; gap: .28em;
   margin: 0;
   padding: clamp(48px, 8.4vw, 200px) var(--pad) clamp(28px, 3.4vw, 80px);
   font-family: var(--f-text); font-weight: 600;
@@ -280,7 +283,7 @@ body:not(.page-home) .tool-label { display: none; }
   font-family: var(--f-cond); font-weight: 600;
   font-size: clamp(18px, 1.7vw, 40px);
   line-height: 1;
-  white-space: nowrap;
+  white-space: nowrap; word-break: keep-all; text-align: center;
   opacity: 0; transform: translateY(35%) scale(.92);
   transition: opacity .3s var(--ease), transform .45s var(--ease);
 }
@@ -571,3 +574,14 @@ body:not(.page-home) .tea-snow span { animation-play-state: paused; }
   will-change: transform, opacity;
 }
 
+
+/* =========================================================================
+   첫 화면 깜빡임 방지 — 폰트(Adobe Fonts)와 첫 페이지가 준비될 때까지 숨겼다가 한 번에 보여줌
+   (js/main.js: revealWhenReady)
+   ========================================================================= */
+.nav, .layout, .home-tools, .cup-badge { transition: opacity .35s var(--ease); }
+body.is-booting .nav,
+body.is-booting .layout,
+body.is-booting .home-tools,
+body.is-booting .cup-badge,
+body.is-booting .tea-snow { opacity: 0; transition: none; }

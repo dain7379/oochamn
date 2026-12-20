@@ -49,7 +49,7 @@
   </script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 </head>
-<body>
+<body class="is-booting">
   <!-- ============ NAVIGATION ============ -->
   <header class="nav" id="nav">
     <nav class="nav__main" aria-label="Main">
@@ -92,6 +92,18 @@
 
   <div class="loader" id="loader"><span>LOADING</span></div>
 
+
+  <!-- Custom magic cursor -->
+  <div class="cursor" id="cursor" aria-hidden="true">
+    <div class="cursor__rot">
+      <div class="cursor__body">
+        <svg class="cursor__arrow" viewBox="0 0 40 40">
+          <path d="M3 2 L3 33 L11.5 25.5 L17 37.5 L22.5 35 L17 23 L28.5 23 Z" />
+        </svg>
+      </div>
+    </div>
+    <div class="cursor__ring"></div>
+  </div>
 
   <!-- HOME: 茶 글자 눈 효과 -->
   <div class="tea-snow" id="tea-snow" aria-hidden="true"></div>

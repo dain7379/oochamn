@@ -87,6 +87,9 @@ export class TeacupScene {
 
     this._onResize = this._onResize.bind(this);
     window.addEventListener('resize', this._onResize);
+    // 모바일: 스크롤할 때 주소창이 접히거나 펴지면서 화면 크기가 바뀜 → 바로 다시 맞춤
+    window.visualViewport?.addEventListener('resize', this._onResize);
+    if (window.ResizeObserver) new ResizeObserver(() => this._onResize()).observe(this.canvas);
     this._onResize();
 
     this._tick = this._tick.bind(this);
@@ -317,6 +320,18 @@ export class TeacupScene {
     this._applyLayout();
   }
 
+  /** 모바일 작은 컵: 원(배지)이나 캔버스가 조금이라도 움직이면 매 프레임 다시 맞춤 */
+  _syncBadge() {
+    if (!this.ready || this.mode !== 'mini' || !this.badgeEl) return;
+    const b = this.badgeEl.getBoundingClientRect();
+    if (!b.width) return;                       // PC에서는 배지가 숨겨져 있음
+    const c = this.canvas;
+    const key = `${Math.round(b.left)},${Math.round(b.top)},${c.clientWidth},${c.clientHeight}`;
+    if (key === this._badgeKey) return;
+    this._badgeKey = key;
+    this._onResize();
+  }
+
   /** px 배치 → 월드 위치/스케일 */
   _applyLayout() {
     if (!this.ready) return;
@@ -485,6 +500,7 @@ export class TeacupScene {
   /* ------------------------------------------------------------------ */
   _tick() {
     requestAnimationFrame(this._tick);
+    this._syncBadge();
     const dt = Math.min(this.clock.getDelta(), 0.05);
     const f = dt * 60;
 

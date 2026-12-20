@@ -7,6 +7,7 @@ import { parseRoute, onRouteChange, go } from './router.js';
 import { initCursor } from './cursor.js';
 import { TeacupScene } from './teacup/scene.js';
 import { loadProjects } from './content.js';
+import { fitCardShapes } from './fit-shapes.js';
 
 // 폼으로 등록한 작품(data/projects.json) 불러오기 — 실패하면 data.js 예시 사용
 try { await loadProjects(); } catch (err) { console.warn('[content] projects.json 불러오기 실패 — data.js 사용', err); }
@@ -244,6 +245,32 @@ window.addEventListener('hashchange', closeLightbox);
 
 /* ---------------- BOOT ---------------- */
 render(parseRoute(), { first: true });
+revealWhenReady();
+
+/* WORKS 카드 Hover 도형: 제목 길이에 맞춰 크기 조절 (카드가 새로 그려질 때 · 창 크기 · 폰트 적용 후) */
+let fitRaf = 0;
+const refit = () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(() => fitCardShapes(contentEl)); };
+new MutationObserver(refit).observe(contentEl, { childList: true, subtree: true });
+window.addEventListener('resize', refit);
+if (document.fonts?.ready) document.fonts.ready.then(refit);
+new MutationObserver(refit).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+refit();
+
+/* 첫 화면 깜빡임 방지: Adobe 폰트가 적용되면(최대 2.5초) 화면을 한 번에 보여줌 */
+function revealWhenReady() {
+  const html = document.documentElement;
+  const fontsDone = () => !/\bwf-loading\b/.test(html.className) && /\bwf-(active|inactive)\b/.test(html.className);
+  let shown = false;
+  const show = () => {
+    if (shown) return;
+    shown = true;
+    requestAnimationFrame(() => { document.body.classList.remove('is-booting'); fitCardShapes(contentEl); });
+  };
+  if (fontsDone()) return show();
+  const mo = new MutationObserver(() => { if (fontsDone()) { mo.disconnect(); show(); } });
+  mo.observe(html, { attributes: true, attributeFilter: ['class'] });
+  setTimeout(() => { mo.disconnect(); show(); }, 2500);
+}
 onRouteChange((r) => render(r));
 window.addEventListener('resize', () => current && updateNav(current, true));
 document.fonts?.ready.then(() => current && updateNav(current, true));
